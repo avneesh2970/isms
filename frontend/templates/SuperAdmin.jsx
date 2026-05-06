@@ -8,6 +8,7 @@ import logo from "../static/NNlogo.jpeg";
 const DEFAULT_CURRENT_USER = { name: "Super Admin", username: "Super Admin", domain: "xyz" };
 const DASHBOARD_REFRESH_MS = 30000;
 const LOGS_PAGE_SIZE = 10;
+const USERS_PAGE_SIZE = 10;
 
 function getStoredCurrentUser() {
   try {
@@ -287,6 +288,8 @@ const SuperAdmin = () => {
   });
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isSavingPassword, setIsSavingPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // ─── NEW: Task API functions ─────────────────────────────────────────────
   const fetchTaskUsers = async () => {
@@ -1782,30 +1785,48 @@ const handleOpenAuditProfile = (log) => {
                     <div className="grid grid-cols-1 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">New Password</label>
-                        <input
-                          type="password"
-                          name="newPassword"
-                          value={passwordForm.newPassword}
-                          onChange={handlePasswordFieldChange}
-                          required
-                          minLength={6}
-                          className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                          placeholder="Minimum 6 characters"
-                        />
+                        <div className="relative">
+                          <input
+                            type={showNewPassword ? "text" : "password"}
+                            name="newPassword"
+                            value={passwordForm.newPassword}
+                            onChange={handlePasswordFieldChange}
+                            required
+                            minLength={6}
+                            className="w-full px-4 py-2 pr-10 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                            placeholder="Minimum 6 characters"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowNewPassword(!showNewPassword)}
+                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                          >
+                            {showNewPassword ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
+                          </button>
+                        </div>
                       </div>
 
                       <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Confirm Password</label>
-                        <input
-                          type="password"
-                          name="confirmPassword"
-                          value={passwordForm.confirmPassword}
-                          onChange={handlePasswordFieldChange}
-                          required
-                          minLength={6}
-                          className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                          placeholder="Re-enter new password"
-                        />
+                        <div className="relative">
+                          <input
+                            type={showConfirmPassword ? "text" : "password"}
+                            name="confirmPassword"
+                            value={passwordForm.confirmPassword}
+                            onChange={handlePasswordFieldChange}
+                            required
+                            minLength={6}
+                            className="w-full px-4 py-2 pr-10 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                            placeholder="Re-enter new password"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                          >
+                            {showConfirmPassword ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -2146,6 +2167,7 @@ const CreateAdminForm = ({ onViewList, initialData }) => {
     designation: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (initialData) {
@@ -2319,15 +2341,24 @@ const CreateAdminForm = ({ onViewList, initialData }) => {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Password {initialData && "(Leave blank to keep current)"}
               </label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                required={!initialData}
-                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50"
-                placeholder="••••••••"
-              />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              required={!initialData}
+              className="w-full px-4 py-2 pr-10 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50"
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+            >
+              {showPassword ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
+            </button>
+          </div>
             </div>
           </div>
 
@@ -2366,6 +2397,7 @@ const CreateUserForm = ({ onViewList, initialData }) => {
     status: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (initialData) {
@@ -2540,15 +2572,24 @@ const CreateUserForm = ({ onViewList, initialData }) => {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Password {initialData && "(Leave blank to keep current)"}
               </label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                required={!initialData}
-                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50"
-                placeholder="••••••••"
-              />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              required={!initialData}
+              className="w-full px-4 py-2 pr-10 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50"
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+            >
+              {showPassword ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
+            </button>
+          </div>
             </div>
           </div>
 
@@ -2578,10 +2619,24 @@ const CreateUserForm = ({ onViewList, initialData }) => {
 const AdminList = ({ onCreateNew, onEdit, currentUser, showDeactivated }) => {
   const [admins, setAdmins] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+  const [adminsPage, setAdminsPage] = useState(1);
 
   useEffect(() => {
     fetchAdmins();
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 400); // Wait 400ms after user stops typing
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setAdminsPage(1);
+  }, [admins.length, debouncedSearchQuery]);
 
   const fetchAdmins = () => {
     fetchWithSession(`${API_BASE_URL}/api/admins`)
@@ -2633,9 +2688,24 @@ const AdminList = ({ onCreateNew, onEdit, currentUser, showDeactivated }) => {
     }
   };
 
+  const filteredAdmins = admins.filter(admin => {
+    const query = debouncedSearchQuery.toLowerCase();
+    const nameMatch = (admin.username || "").toLowerCase().includes(query);
+    const emailMatch = (admin.email || "").toLowerCase().includes(query);
+    const idMatch = (admin.custom_id || String(admin.id) || "").toLowerCase().includes(query);
+    return nameMatch || emailMatch || idMatch;
+  });
+
+  const adminsTotalPages = Math.max(1, Math.ceil(filteredAdmins.length / USERS_PAGE_SIZE));
+  const normalizedAdminsPage = Math.min(adminsPage, adminsTotalPages);
+  const paginatedAdmins = filteredAdmins.slice(
+    (normalizedAdminsPage - 1) * USERS_PAGE_SIZE,
+    normalizedAdminsPage * USERS_PAGE_SIZE
+  );
+
   return (
     <div className="max-w-6xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h2 className="text-2xl font-bold text-slate-800">{showDeactivated ? "Deactivated Admins" : "Manage Admins"}</h2>
           <p className="text-slate-500">
@@ -2648,6 +2718,26 @@ const AdminList = ({ onCreateNew, onEdit, currentUser, showDeactivated }) => {
         >
           <UserPlusIcon size={18} /> Add New Admin
         </button>
+        <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+          <div className="relative w-full sm:w-64">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <SearchIcon size={16} className="text-slate-400" />
+            </div>
+            <input
+              type="text"
+              placeholder="Search name, email, or ID..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="block w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg leading-5 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:text-sm shadow-sm"
+            />
+          </div>
+          <button
+            onClick={onCreateNew}
+            className="px-4 py-2 w-full sm:w-auto bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 shadow-sm whitespace-nowrap"
+          >
+            <UserPlusIcon size={18} /> Add New Admin
+          </button>
+        </div>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
@@ -2671,14 +2761,14 @@ const AdminList = ({ onCreateNew, onEdit, currentUser, showDeactivated }) => {
                   Loading...
                 </td>
               </tr>
-            ) : admins.length === 0 ? (
+            ) : filteredAdmins.length === 0 ? (
               <tr>
                 <td colSpan="8" className="p-4 text-center">
-                  No admins found.
+                  {searchQuery ? "No matching admins found." : "No admins found."}
                 </td>
               </tr>
             ) : (
-              admins.map((admin) => (
+              paginatedAdmins.map((admin) => (
                 <AdminRow
                   key={admin.id}
                   userId={admin.custom_id}
@@ -2695,6 +2785,12 @@ const AdminList = ({ onCreateNew, onEdit, currentUser, showDeactivated }) => {
             )}
           </tbody>
         </table>
+    <PaginationControls
+      currentPage={normalizedAdminsPage}
+      totalItems={filteredAdmins.length}
+      pageSize={USERS_PAGE_SIZE}
+      onPageChange={setAdminsPage}
+    />
       </div>
     </div>
   );
@@ -2705,9 +2801,38 @@ const UserList = ({ onCreateNew, onEdit, currentUser, handleOpenUserProfile, sho
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [domainFilter, setDomainFilter] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+  const [usersPage, setUsersPage] = useState(1);
 
   const uniqueDomains = Array.from(new Set(users.map(u => u.domain || u.Domain).filter(Boolean))).sort();
   const displayedUsers = domainFilter ? users.filter(u => (u.domain || u.Domain) === domainFilter) : users;
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 400); // Wait 400ms after user stops typing
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const filteredUsers = displayedUsers.filter(user => {
+    const query = debouncedSearchQuery.toLowerCase();
+    const nameMatch = (user.username || "").toLowerCase().includes(query);
+    const emailMatch = (user.email || "").toLowerCase().includes(query);
+    const idMatch = (user.custom_id || String(user.id) || "").toLowerCase().includes(query);
+    return nameMatch || emailMatch || idMatch;
+  });
+
+  useEffect(() => {
+    setUsersPage(1);
+  }, [users.length, debouncedSearchQuery, domainFilter]);
+
+  const usersTotalPages = Math.max(1, Math.ceil(filteredUsers.length / USERS_PAGE_SIZE));
+  const normalizedUsersPage = Math.min(usersPage, usersTotalPages);
+  const paginatedUsers = filteredUsers.slice(
+    (normalizedUsersPage - 1) * USERS_PAGE_SIZE,
+    normalizedUsersPage * USERS_PAGE_SIZE
+  );
 
   useEffect(() => {
     fetchUsers();
@@ -2765,25 +2890,37 @@ const UserList = ({ onCreateNew, onEdit, currentUser, handleOpenUserProfile, sho
 
   return (
     <div className="max-w-6xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h2 className="text-2xl font-bold text-slate-800">{showDeactivated ? "Deactivated Users" : "Manage Users"}</h2>
           <p className="text-slate-500">{showDeactivated ? "View and manage deactivated system users." : "View and manage system users."}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
           <select
             value={domainFilter}
             onChange={(e) => setDomainFilter(e.target.value)}
-            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full sm:w-auto px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
           >
             <option value="">All Domains</option>
             {uniqueDomains.map(d => (
               <option key={d} value={d}>{d}</option>
             ))}
           </select>
+          <div className="relative w-full sm:w-64">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <SearchIcon size={16} className="text-slate-400" />
+            </div>
+            <input
+              type="text"
+              placeholder="Search name, email, or ID..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="block w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg leading-5 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:text-sm shadow-sm"
+            />
+          </div>
           <button
             onClick={onCreateNew}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 shadow-sm"
+            className="px-4 py-2 w-full sm:w-auto bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 shadow-sm whitespace-nowrap"
           >
             <UserPlusIcon size={18} /> Add New User
           </button>
@@ -2814,14 +2951,14 @@ const UserList = ({ onCreateNew, onEdit, currentUser, handleOpenUserProfile, sho
                   </div>
                 </td>
               </tr>
-            ) : displayedUsers.length === 0 ? (
+            ) : filteredUsers.length === 0 ? (
               <tr>
                 <td colSpan="8" className="p-12 text-center text-slate-400 italic">
-                  {showDeactivated ? "No deactivated users found." : "No users found in the system."}
+                  {searchQuery ? "No matching users found." : (showDeactivated ? "No deactivated users found." : "No users found in the system.")}
                 </td>
               </tr>
             ) : (
-              displayedUsers.map((user) => (
+              paginatedUsers.map((user) => (
                 <UserRow
                   key={user.id}
                   id={user.id}
@@ -2840,6 +2977,12 @@ const UserList = ({ onCreateNew, onEdit, currentUser, handleOpenUserProfile, sho
             )}
           </tbody>
         </table>
+        <PaginationControls
+          currentPage={normalizedUsersPage}
+          totalItems={filteredUsers.length}
+          pageSize={USERS_PAGE_SIZE}
+          onPageChange={setUsersPage}
+        />
       </div>
     </div>
   );
@@ -3500,6 +3643,12 @@ const ClockIcon = ({ size = 20, className = "" }) => (
     <circle cx="12" cy="12" r="10"></circle>
     <polyline points="12 6 12 12 16 14"></polyline>
   </svg>
+);
+const EyeIcon = ({ size = 20, className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+);
+const EyeOffIcon = ({ size = 20, className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
 );
 
 const NovanectarLogo = ({ size = "normal", className = "" }) => {

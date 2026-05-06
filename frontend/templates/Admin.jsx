@@ -7,6 +7,7 @@ import logo from '../static/NNlogo.jpeg';
 
 const isEndUserRole = (role) => String(role || '').trim().toLowerCase() === 'user';
 const LOGS_PAGE_SIZE = 10;
+const USERS_PAGE_SIZE = 10;
 
 const getDateInputValue = (value) => {
     if (!value) return "";
@@ -104,6 +105,7 @@ const Admin = () => {
     const [reportsData, setReportsData] = useState([]);
     const [usersList, setUsersList] = useState([]);
     const [mentorsList, setMentorsList] = useState([]);
+    const [mentorsPage, setMentorsPage] = useState(1);
     const [logsData, setLogsData] = useState([]);
     const [mentorPerformance, setMentorPerformance] = useState([]);
     const [selectedReport, setSelectedReport] = useState(null);
@@ -111,6 +113,7 @@ const Admin = () => {
     const [selectedUserProfile, setSelectedUserProfile] = useState(null);
     const [editingData, setEditingData] = useState(null);
     const [logsPage, setLogsPage] = useState(1);
+    const [usersPage, setUsersPage] = useState(1);
     const [logsDateFilter, setLogsDateFilter] = useState("");
     const [userDomainFilter, setUserDomainFilter] = useState("");
     const [taskMenuOpen, setTaskMenuOpen] = useState(false);
@@ -127,6 +130,16 @@ const Admin = () => {
         description: "",
     });
     const [currentView, setCurrentView] = useState('dashboard');
+    const [searchQuery, setSearchQuery] = useState("");
+    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearchQuery(searchQuery);
+        }, 400); // Wait 400ms after user stops typing
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
+
     const pollingIntervalRef = useRef(null);
     const sessionExpiredRef = useRef(false);
     const reportsRequestInFlightRef = useRef(false);
@@ -158,6 +171,14 @@ const Admin = () => {
         setLogsPage(1);
     }, [logsData.length, currentView, selectedAuditProfile, logsDateFilter]);
 
+    useEffect(() => {
+        setUsersPage(1);
+    }, [usersList.length, currentView, debouncedSearchQuery, userDomainFilter]);
+
+    useEffect(() => {
+        setMentorsPage(1);
+    }, [mentorsList.length, currentView]);
+
     const filteredLogsData = logsDateFilter
         ? logsData.filter((log) => getDateInputValue(getLogPrimaryDateValue(log)) === logsDateFilter)
         : logsData;
@@ -183,6 +204,29 @@ const Admin = () => {
         }
         return true;
     });
+
+    const filteredUsersList = displayedUsers.filter(user => {
+        if (!debouncedSearchQuery) return true;
+        const query = debouncedSearchQuery.toLowerCase();
+        const nameMatch = (user.username || "").toLowerCase().includes(query);
+        const emailMatch = (user.email || "").toLowerCase().includes(query);
+        const idMatch = (user.custom_id || String(user.id) || "").toLowerCase().includes(query);
+        return nameMatch || emailMatch || idMatch;
+    });
+
+    const usersTotalPages = Math.max(1, Math.ceil(filteredUsersList.length / USERS_PAGE_SIZE));
+    const normalizedUsersPage = Math.min(usersPage, usersTotalPages);
+    const paginatedUsersList = filteredUsersList.slice(
+        (normalizedUsersPage - 1) * USERS_PAGE_SIZE,
+        normalizedUsersPage * USERS_PAGE_SIZE
+    );
+
+    const mentorsTotalPages = Math.max(1, Math.ceil(mentorsList.length / USERS_PAGE_SIZE));
+    const normalizedMentorsPage = Math.min(mentorsPage, mentorsTotalPages);
+    const paginatedMentorsList = mentorsList.slice(
+        (normalizedMentorsPage - 1) * USERS_PAGE_SIZE,
+        normalizedMentorsPage * USERS_PAGE_SIZE
+    );
 
     const USERS_POLL_MS = 15000;
     const LOGS_POLL_MS = 15000;
@@ -1124,6 +1168,18 @@ const Admin = () => {
                                             <option key={d} value={d}>{d}</option>
                                         ))}
                                     </select>
+                                    <div className="relative w-full sm:w-64">
+                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <SearchIcon size={16} className="text-slate-400" />
+                                        </div>
+                                        <input
+                                            type="text"
+                                            placeholder="Search name, email, or ID..."
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            className="block w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg leading-5 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 sm:text-sm shadow-sm"
+                                        />
+                                    </div>
                                     <button
                                         onClick={() => { setEditingData(null); setCurrentView('create-user'); navigate('/admin/create-user'); }}
                                         className="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors flex items-center gap-2 shadow-sm text-sm font-bold"
@@ -1131,7 +1187,7 @@ const Admin = () => {
                                         <UserPlusIcon size={18} /> Add New User
                                     </button>
                                     <span className="px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-xs font-bold flex items-center">
-                                        {displayedUsers.length} Total Users
+                                        {filteredUsersList.length} Total Users
                                     </span>
                                 </div>
                             </div>
@@ -1149,14 +1205,14 @@ const Admin = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
-                                        {displayedUsers.length === 0 ? (
+                                        {filteredUsersList.length === 0 ? (
                                             <tr>
                                                 <td colSpan="7" className="p-12 text-center text-slate-400">
-                                                    No users found in the system.
+                                                    {searchQuery ? "No matching users found." : "No users found in the system."}
                                                 </td>
                                             </tr>
                                         ) : (
-                                            displayedUsers.map((user) => (
+                                            paginatedUsersList.map((user) => (
                                                 <tr key={user.id} className="hover:bg-slate-50 transition-colors">
                                                      <td className="px-6 py-4 text-slate-500 font-mono text-xs">{user.custom_id || user.id}</td>
                                                      <td className="px-6 py-4">
@@ -1206,6 +1262,12 @@ const Admin = () => {
                                     </tbody>
                                 </table>
                             </div>
+                            <PaginationControls
+                                currentPage={normalizedUsersPage}
+                                totalItems={filteredUsersList.length}
+                                pageSize={USERS_PAGE_SIZE}
+                                onPageChange={setUsersPage}
+                            />
                         </div>
                         // User Activity View
                     ) : currentView === 'user-activity' ? (
@@ -1273,7 +1335,7 @@ const Admin = () => {
                                                 </td>
                                             </tr>
                                         ) : (
-                                            mentorsList.map((mentor) => (
+                                    paginatedMentorsList.map((mentor) => (
                                                 <tr key={mentor.id} className="hover:bg-slate-50 transition-colors">
                                                     <td className="px-6 py-4 font-bold text-slate-800">{mentor.username}</td>
                                                     <td className="px-6 py-4 text-slate-600">{mentor.domain}</td>
@@ -1300,6 +1362,12 @@ const Admin = () => {
                                         )}
                                     </tbody>
                                 </table>
+                        <PaginationControls
+                            currentPage={normalizedMentorsPage}
+                            totalItems={mentorsList.length}
+                            pageSize={USERS_PAGE_SIZE}
+                            onPageChange={setMentorsPage}
+                        />
                             </div>
                         </div>
                         // Domain Management View
@@ -2236,6 +2304,7 @@ const CreateUserForm = ({ onViewList, initialData }) => {
         designation: "",
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         if (initialData) {
@@ -2395,15 +2464,24 @@ const CreateUserForm = ({ onViewList, initialData }) => {
                             <label className="block text-sm font-medium text-slate-700 mb-1">
                                 Password {initialData && "(Leave blank to keep current)"}
                             </label>
+                        <div className="relative">
                             <input
-                                type="password"
+                                type={showPassword ? "text" : "password"}
                                 name="password"
                                 value={formData.password}
                                 onChange={handleChange}
                                 required={!initialData}
-                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 bg-slate-50"
+                                className="w-full px-4 py-2 pr-10 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 bg-slate-50"
                                 placeholder="••••••••"
                             />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                            >
+                                {showPassword ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
+                            </button>
+                        </div>
                         </div>
                     </div>
 

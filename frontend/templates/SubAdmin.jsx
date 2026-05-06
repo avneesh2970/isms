@@ -10,6 +10,7 @@ const USERS_POLL_MS = 15000;
 const DASHBOARD_POLL_MS = 15000;
 const REPORTS_POLL_MS = 15000;
 const ACTIVITY_PAGE_SIZE = 10;
+const USERS_PAGE_SIZE = 10;
 
 const SubAdmin = () => {
     const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -17,6 +18,7 @@ const SubAdmin = () => {
     const [reportsData, setReportsData] = useState([]);
     const [activities, setActivities] = useState([]);
     const [activitiesPage, setActivitiesPage] = useState(1);
+    const [usersPage, setUsersPage] = useState(1);
     const [usersList, setUsersList] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -54,6 +56,25 @@ const SubAdmin = () => {
         priority: 'Medium',
         description: '',
         internEmail: ''
+    });
+
+    const [searchQuery, setSearchQuery] = useState("");
+    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearchQuery(searchQuery);
+        }, 400); // Wait 400ms after user stops typing
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
+
+    const filteredUsersList = usersList.filter(user => {
+        if (!debouncedSearchQuery) return true;
+        const query = debouncedSearchQuery.toLowerCase();
+        const nameMatch = (user.username || "").toLowerCase().includes(query);
+        const emailMatch = (user.email || "").toLowerCase().includes(query);
+        const idMatch = (user.custom_id || String(user.id) || "").toLowerCase().includes(query);
+        return nameMatch || emailMatch || idMatch;
     });
 
     const pollingIntervalRef = useRef(null);
@@ -540,11 +561,22 @@ const SubAdmin = () => {
         setActivitiesPage(1);
     }, [activities.length, currentView]);
 
+    useEffect(() => {
+        setUsersPage(1);
+    }, [usersList.length, currentView, debouncedSearchQuery]);
+
     const activitiesTotalPages = Math.max(1, Math.ceil(activities.length / ACTIVITY_PAGE_SIZE));
     const normalizedActivitiesPage = Math.min(activitiesPage, activitiesTotalPages);
     const paginatedActivities = activities.slice(
         (normalizedActivitiesPage - 1) * ACTIVITY_PAGE_SIZE,
         normalizedActivitiesPage * ACTIVITY_PAGE_SIZE
+    );
+
+    const usersTotalPages = Math.max(1, Math.ceil(filteredUsersList.length / USERS_PAGE_SIZE));
+    const normalizedUsersPage = Math.min(usersPage, usersTotalPages);
+    const paginatedUsersList = filteredUsersList.slice(
+        (normalizedUsersPage - 1) * USERS_PAGE_SIZE,
+        normalizedUsersPage * USERS_PAGE_SIZE
     );
 
     return (
@@ -640,6 +672,8 @@ const SubAdmin = () => {
                             </div>
                             <input
                                 type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
                                 className="block w-full pl-10 pr-3 py-2 border border-transparent rounded-lg leading-5 bg-white/20 text-white placeholder-amber-100 focus:outline-none focus:bg-white/30 focus:ring-0 transition-all sm:text-sm"
                                 placeholder="Search Users..."
                             />
@@ -766,14 +800,14 @@ const SubAdmin = () => {
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100">
-                                            {usersList.length === 0 ? (
+                                            {filteredUsersList.length === 0 ? (
                                                 <tr>
                                                     <td colSpan="7" className="px-6 py-8 text-center text-slate-400">
-                                                        No users found in your domain ({currentUser.domain}).
+                                                        {searchQuery ? "No matching users found." : `No users found in your domain (${currentUser.domain}).`}
                                                     </td>
                                                 </tr>
                                             ) : (
-                                                usersList.slice(0, 5).map((user) => (
+                                                filteredUsersList.slice(0, 5).map((user) => (
                                                     <UserRow
                                                         key={user.id}
                                                         id={user.custom_id || user.id}
@@ -869,14 +903,14 @@ const SubAdmin = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
-                                        {usersList.length === 0 ? (
+                                        {filteredUsersList.length === 0 ? (
                                             <tr>
                                                 <td colSpan="5" className="p-12 text-center text-slate-400">
-                                                    No users found in your domain ({currentUser.domain}).
+                                                    {searchQuery ? "No matching users found." : `No users found in your domain (${currentUser.domain}).`}
                                                 </td>
                                             </tr>
                                         ) : (
-                                            usersList.map((user) => (
+                                    paginatedUsersList.map((user) => (
                                                 <tr key={user.id} className="hover:bg-slate-50 transition-colors">
                                                     <td className="px-6 py-4 font-mono text-xs text-slate-500">{user.custom_id || user.id}</td>
                                                     <td className="px-6 py-4">
@@ -902,6 +936,12 @@ const SubAdmin = () => {
                                         )}
                                     </tbody>
                                 </table>
+                        <PaginationControls
+                            currentPage={normalizedUsersPage}
+                            totalItems={filteredUsersList.length}
+                            pageSize={USERS_PAGE_SIZE}
+                            onPageChange={setUsersPage}
+                        />
                             </div>
                         </div>
                     ) : currentView === 'credentials' ? (
